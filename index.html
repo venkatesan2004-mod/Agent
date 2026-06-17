@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Venkatesan · Interactive AI Agent Design · Human Xpert</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    
+    <style>
+        /* ================================================================
+           RESET & VARIABLES
+           ================================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0c14;
+            --bg-card: rgba(19, 23, 37, 0.85);
+            --bg-card-hover: rgba(26, 32, 53, 0.95);
+            --text: #eef2f8;
+            --text-muted: #94a3b8;
+            --primary: #6c63ff;
+            --primary-light: #8b83ff;
+            --primary-dark: #4f46e5;
+            --accent: #00d4ff;
+            --accent-pink: #f472b6;
+            --gradient: linear-gradient(135deg, #6c63ff, #00d4ff);
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            --radius: 16px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            padding: 0 20px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ================================================================
+           SCROLLBAR
+           ================================================================ */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        /* ================================================================
+           CONTAINER
+           ================================================================ */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 30px 20px 80px;
+        }
+
+        /* ================================================================
+           GLASS CARD
+           ================================================================ */
+        .glass {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius);
+            padding: 28px 32px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass:hover {
+            border-color: rgba(108, 99, 255, 0.15);
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .glass::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 40%, rgba(108, 99, 255, 0.03), transparent 60%);
+            pointer-events: none;
+        }
+
+        /* ================================================================
+           HERO
+           ================================================================ */
+        .hero {
+            text-align: center;
+            padding: 40px 0 30px;
+            position: relative;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(108, 99, 255, 0.06), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(108, 99, 255, 0.12);
+            color: var(--primary-light);
+            padding: 6px 24px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(108, 99, 255, 0.15);
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+            animation: pulse-border 2s infinite;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(108, 99, 255, 0.15); }
+            50% { border-color: rgba(108, 99, 255, 0.4); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.2rem, 5vw, 4.2rem);
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 span {
+            -webkit-text-fill-color: var(--text);
+            background: none;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 640px;
+            margin: 12px auto 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-tags {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-tags span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: rgba(255,255,255,0.03);
+            padding: 6px 16px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .hero-tags i {
+            color: var(--primary-light);
+        }
+
+        /* ================================================================
+           PROFILE CARD (Interactive)
+           ================================================================ */
+        .profile-card {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius);
+            padding: 20px 28px;
+            margin: 30px auto 0;
+            max-width: 540px;
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+            position: relative;
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        .profile-card:hover {
+            border-color: rgba(108, 99, 255, 0.3);
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: var(--shadow);
+        }
+
+        .profile-avatar {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.25);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 5px rgba(108, 99, 255, 0.4);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .profile-info h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .profile-info p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .profile-info .social-links {
+            display: flex;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        .profile-info .social-links a {
+            color: var(--text-muted);
+            transition: var(--transition);
+            font-size: 0.95rem;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .profile-info .social-links a:hover {
+            color: var(--primary-light);
+            background: rgba(108, 99, 255, 0.1);
+            border-color: rgba(108, 99, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* ================================================================
+           AI BANNER
+           ================================================================ */
+        .ai-banner {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.08);
+            border-radius: var(--radius);
+            padding: 14px 24px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ai-banner i {
+            color: var(--accent);
+            font-size: 1.1rem;
+            animation: spin-slow 6s linear infinite;
+        }
+
+        @keyframes spin-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .ai-banner strong {
+            color: var(--text);
+        }
+
+        /* ================================================================
+           SECTION HEADERS
+           ================================================================ */
+        .section {
+            margin-top: 60px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .section-header .num {
+            background: var(--gradient);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.8rem;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(108, 99, 255, 0.2);
+        }
+
+        .section-header h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .section-header h2 i {
+            color: var(--primary-light);
+            margin-right: 10px;
+        }
+
+        /* ================================================================
+           COPY BUTTON
+           ================================================================ */
+        .copy-btn {
+            background: rgba(108, 99, 255, 0.1);
+            border: 1px solid rgba(108, 99, 255, 0.15);
+            color: var(--primary-light);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .copy-btn:hover {
+            background: rgba(108, 99, 255, 0.2);
+            border-color: var(--primary);
+            transform: scale(1.03);
+        }
+
+        .copy-btn.copied {
+            background: rgba(52, 211, 153, 0.15);
+            border-color: #34d399;
+            color: #34d399;
+        }
+
+        /* ================================================================
+           JSON BLOCK
+           ================================================================ */
+        .json-block {
+            background: #06080e;
+            border-radius: 12px;
+            padding: 20px 24px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.78rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            white-space: pre-wrap;
+            word-break: break-word;
+            position: relative;
+        }
+
+        .json-block .key { color: #f472b6; }
+        .json-block .string { color: #34d399; }
+        .json-block .number { color: #fbbf24; }
+        .json-block .boolean { color: #60a5fa; }
+        .json-block .null { color: #f87171; }
+
+        .json-wrapper {
+            position: relative;
+        }
+
+        .json-wrapper .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--text-muted);
+        }
+
+        .json-wrapper .copy-btn:hover {
+            background: rgba(108, 99, 255, 0.15);
+            border-color: var(--primary);
+            color: var(--primary-light);
+        }
+
+        /* ================================================================
+           INTERACTIVE DIAGRAM (Draggable & Animated)
+           ================================================================ */
+        .diagram-container {
+            position: relative;
+            background: #06080e;
+            border-radius: var(--radius);
+            padding: 30px 20px;
+            overflow: hidden;
+            min-height: 420px;
+            border: 1px solid rgba(255,255,255,0.04);
+            cursor: grab;
+            user-select: none;
+        }
+
+        .diagram-container:active {
+            cursor: grabbing;
+        }
+
+        /* Draggable nodes */
+        .drag-node {
+            position: absolute;
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 14px 18px;
+            min-width: 120px;
+            text-align: center;
+            cursor: grab;
+            transition: box-shadow 0.3s, transform 0.2s;
+            backdrop-filter: blur(10px);
+            z-index: 2;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .drag-node:active {
+            cursor: grabbing;
+            transform: scale(0.97);
+        }
+
+        .drag-node:hover {
+            border-color: rgba(108, 99, 255, 0.3);
+            box-shadow: 0 0 30px rgba(108, 99, 255, 0.1);
+            z-index: 5;
+        }
+
+        .drag-node .node-icon {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .drag-node .node-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .drag-node .node-sub {
+            font-size: 0.55rem;
+            color: var(--text-muted);
+        }
+
+        .drag-node.agent-a { border-color: rgba(108, 99, 255, 0.3); }
+        .drag-node.agent-a .node-icon { color: #6c63ff; }
+
+        .drag-node.agent-b { border-color: rgba(0, 212, 255, 0.3); }
+        .drag-node.agent-b .node-icon { color: #00d4ff; }
+
+        .drag-node.agent-c { border-color: rgba(244, 114, 182, 0.3); }
+        .drag-node.agent-c .node-icon { color: #f472b6; }
+
+        .drag-node.queue { 
+            border-color: rgba(251, 191, 36, 0.3);
+            background: rgba(251, 191, 36, 0.05);
+        }
+        .drag-node.queue .node-icon { color: #fbbf24; }
+
+        /* Animated connection lines (SVG) */
+        .diagram-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .diagram-svg line {
+            stroke: rgba(108, 99, 255, 0.15);
+            stroke-width: 2;
+            stroke-dasharray: 6 4;
+        }
+
+        .diagram-svg .flow-active {
+            stroke: var(--primary-light);
+            stroke-dasharray: 8 4;
+            animation: flow-dash 1s linear infinite;
+        }
+
+        @keyframes flow-dash {
+            to { stroke-dashoffset: -12; }
+        }
+
+        /* Reset button */
+        .diagram-reset {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.06);
+            color: var(--text-muted);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 10;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .diagram-reset:hover {
+            background: rgba(108, 99, 255, 0.1);
+            border-color: var(--primary);
+            color: var(--primary-light);
+        }
+
+        /* ================================================================
+           FLOW STEPS (Interactive)
+           ================================================================ */
+        .flow-step {
+            display: flex;
+            gap: 16px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            transition: var(--transition);
+            cursor: pointer;
+            border-radius: 8px;
+            padding-left: 12px;
+        }
+
+        .flow-step:hover {
+            background: rgba(255,255,255,0.02);
+            padding-left: 16px;
+        }
+
+        .flow-step:last-child {
+            border-bottom: none;
+        }
+
+        .flow-step .step-num {
+            background: var(--gradient);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.7rem;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .flow-step .step-content {
+            flex: 1;
+        }
+
+        .flow-step .step-content h4 {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .flow-step .step-content p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .flow-step .step-content .msg-type {
+            display: inline-block;
+            background: rgba(108, 99, 255, 0.1);
+            color: var(--primary-light);
+            padding: 2px 12px;
+            border-radius: 50px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        /* ================================================================
+           GRID
+           ================================================================ */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        /* ================================================================
+           MAPPING
+           ================================================================ */
+        .mapping-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .mapping-item {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 14px 18px;
+            border-radius: 10px;
+            border-left: 3px solid var(--primary);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .mapping-item:hover {
+            background: rgba(108, 99, 255, 0.05);
+            transform: translateX(4px);
+        }
+
+        .mapping-item strong {
+            display: block;
+            font-size: 0.85rem;
+        }
+
+        .mapping-item span {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        /* ================================================================
+           ERROR TABLE
+           ================================================================ */
+        .error-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .error-table th {
+            text-align: left;
+            padding: 10px 12px 10px 0;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .error-table td {
+            padding: 10px 12px 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-muted);
+        }
+
+        .error-table td:first-child {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .error-table tr:hover td {
+            color: var(--text);
+        }
+
+        /* ================================================================
+           DEMO MODE (Message Flow Animation)
+           ================================================================ */
+        .demo-container {
+            background: #06080e;
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.04);
+            overflow: hidden;
+        }
+
+        .demo-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .demo-message {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 16px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 10px;
+            border-left: 3px solid var(--primary);
+            animation: slideIn 0.5s ease forwards;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .demo-message:nth-child(1) { animation-delay: 0.1s; }
+        .demo-message:nth-child(2) { animation-delay: 0.3s; }
+        .demo-message:nth-child(3) { animation-delay: 0.5s; }
+        .demo-message:nth-child(4) { animation-delay: 0.7s; }
+        .demo-message:nth-child(5) { animation-delay: 0.9s; }
+        .demo-message:nth-child(6) { animation-delay: 1.1s; }
+        .demo-message:nth-child(7) { animation-delay: 1.3s; }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .demo-message .msg-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        .demo-message .msg-dot.green { background: #34d399; }
+        .demo-message .msg-dot.blue { background: #60a5fa; }
+        .demo-message .msg-dot.purple { background: #a78bfa; }
+        .demo-message .msg-dot.yellow { background: #fbbf24; }
+        .demo-message .msg-dot.pink { background: #f472b6; }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.6; }
+        }
+
+        .demo-message .msg-text {
+            flex: 1;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .demo-message .msg-text strong {
+            color: var(--text);
+        }
+
+        .demo-message .msg-arrow {
+            color: var(--primary-light);
+            font-size: 0.8rem;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .demo-btn {
+            background: rgba(108, 99, 255, 0.1);
+            border: 1px solid rgba(108, 99, 255, 0.15);
+            color: var(--primary-light);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .demo-btn:hover {
+            background: rgba(108, 99, 255, 0.2);
+            transform: scale(1.02);
+        }
+
+        .demo-btn.active {
+            background: rgba(52, 211, 153, 0.15);
+            border-color: #34d399;
+            color: #34d399;
+        }
+
+        /* ================================================================
+           FOOTER
+           ================================================================ */
+        .footer {
+            margin-top: 70px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .footer i {
+            color: var(--primary-light);
+        }
+
+        /* ================================================================
+           RESPONSIVE
+           ================================================================ */
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .mapping-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+
+            .profile-info .social-links {
+                justify-content: center;
+            }
+
+            .section-header h2 {
+                font-size: 1.2rem;
+            }
+
+            .glass {
+                padding: 18px 16px;
+            }
+
+            .diagram-container {
+                min-height: 350px;
+                padding: 16px;
+            }
+
+            .drag-node {
+                padding: 10px 12px;
+                min-width: 80px;
+                font-size: 0.6rem;
+            }
+
+            .drag-node .node-icon {
+                font-size: 1.2rem;
+            }
+
+            .error-table {
+                font-size: 0.7rem;
+            }
+            .error-table th,
+            .error-table td {
+                padding: 6px 6px 6px 0;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .demo-message {
+                font-size: 0.7rem;
+                padding: 8px 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 16px 10px 60px;
+            }
+
+            .drag-node {
+                min-width: 60px;
+                padding: 8px 10px;
+            }
+
+            .drag-node .node-label {
+                font-size: 0.5rem;
+            }
+
+            .json-block {
+                font-size: 0.6rem;
+                padding: 14px;
+            }
+        }
+
+        /* ================================================================
+           UTILITY
+           ================================================================ */
+        .mt-12 { margin-top: 12px; }
+        .mb-12 { margin-bottom: 12px; }
+        .flex-center { display: flex; align-items: center; gap: 8px; }
+        .gap-8 { gap: 8px; }
+        .flex-wrap { flex-wrap: wrap; }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1a2035;
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            color: #34d399;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 999;
+            box-shadow: var(--shadow);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i> &nbsp; Copied to clipboard!
+    </div>
+
+    <div class="container">
+
+        <!-- ==============================================================
+        HERO
+        ============================================================== -->
+        <section class="hero">
+            <div class="hero-badge">
+                <i class="fas fa-robot"></i> &nbsp; Full Stack SDE AI · Assignment
+            </div>
+
+            <h1>
+                Agentic <span>Communication</span><br />
+                Design for Healthcare BPO
+            </h1>
+
+            <p>
+                AI Agent Mesh tailored for <strong>Human Xpert India Pvt Ltd</strong> —
+                Denial Management · Revenue Cycle · HIPAA Compliant
+            </p>
+
+            <div class="hero-tags">
+                <span><i class="fas fa-bolt"></i> Redis Pub/Sub</span>
+                <span><i class="fas fa-code"></i> JSON Schema</span>
+                <span><i class="fas fa-heartbeat"></i> Healthcare BPO</span>
+                <span><i class="fas fa-shield-alt"></i> ISO 27001</span>
+                <span><i class="fas fa-lock"></i> HIPAA</span>
+            </div>
+
+            <!-- Profile -->
+          <div class="profile-card">
+    <div class="profile-avatar">
+        <img src="./prof.jpeg" alt="Venkatesan" />
+    </div>
+
+    <div class="profile-info">
+        <h3>Venkatesan</h3>
+        <p>Full Stack SDE AI · Healthcare BPO Specialist</p>
+
+        <div class="social-links">
+            <a href="https://www.linkedin.com/in/venkatesan-m-358920274/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+            </a>
+
+            <a href="https://github.com/venkatesan2004-mod" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+            </a>
+
+            <a href="https://twitter.com/" target="_blank" title="Twitter">
+                <i class="fab fa-twitter"></i>
+            </a>
+
+            <a href="mailto:venkatesanm272004@gmail.com" title="Email">
+                <i class="fas fa-envelope"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+            <!-- AI Banner -->
+            <div class="ai-banner">
+                <i class="fas fa-brain"></i>
+                <span>
+                    <strong>AI Assistance Used:</strong> Claude (Anthropic) helped structure
+                    &amp; tailor this design for Human Xpert.
+                </span>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+        1. ARCHITECTURE - Interactive Draggable Diagram
+        ============================================================== -->
+        <section class="section">
+            <div class="section-header">
+                <div class="num">1</div>
+                <h2><i class="fas fa-sitemap"></i> Interactive Architecture</h2>
+            </div>
+
+            <div class="glass">
+                <p style="margin-bottom:16px;color:var(--text-muted);font-size:0.9rem;">
+                    <i class="fas fa-arrows-up-down-left-right" style="color:var(--primary-light);"></i>
+                    <strong>Drag the nodes</strong> to rearrange the architecture — positions are saved locally.
+                </p>
+
+                <div class="diagram-container" id="diagramContainer">
+                    <!-- SVG for connection lines -->
+                    <svg class="diagram-svg" id="diagramSvg">
+                        <line id="line1" x1="100" y1="100" x2="300" y2="150" class="flow-active" />
+                        <line id="line2" x1="300" y1="150" x2="500" y2="100" class="flow-active" />
+                        <line id="line3" x1="300" y1="150" x2="500" y2="200" class="flow-active" />
+                        <line id="line4" x1="500" y1="100" x2="700" y2="150" />
+                        <line id="line5" x1="500" y1="200" x2="700" y2="150" />
+                    </svg>
+
+                    <!-- Nodes -->
+                    <div class="drag-node agent-a" id="nodeA" style="left:30px;top:40%;">
+                        <span class="node-icon">🧠</span>
+                        <div class="node-label">Agent A</div>
+                        <div class="node-sub">Claims Intake</div>
+                    </div>
+
+                    <div class="drag-node queue" id="nodeQueue" style="left:280px;top:40%;">
+                        <span class="node-icon">📨</span>
+                        <div class="node-label">Message Queue</div>
+                        <div class="node-sub">Redis Pub/Sub</div>
+                    </div>
+
+                    <div class="drag-node agent-b" id="nodeB" style="left:530px;top:25%;">
+                        <span class="node-icon">🔍</span>
+                        <div class="node-label">Agent B</div>
+                        <div class="node-sub">Denial Resolution</div>
+                    </div>
+
+                    <div class="drag-node agent-c" id="nodeC" style="left:530px;top:55%;">
+                        <span class="node-icon">📊</span>
+                        <div class="node-label">Agent C</div>
+                        <div class="node-sub">Payment &amp; Monitor</div>
+                    </div>
+
+                    <div class="drag-node" style="left:750px;top:40%;border-color:rgba(239,68,68,0.3);">
+                        <span class="node-icon" style="color:#f87171;">⚠️</span>
+                        <div class="node-label">DLQ</div>
+                        <div class="node-sub">Dead Letter Queue</div>
+                    </div>
+
+                    <button class="diagram-reset" id="resetDiagram">
+                        <i class="fas fa-rotate"></i> Reset Positions
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+        2. MESSAGE FORMAT with Copy
+        ============================================================== -->
+        <section class="section">
+            <div class="section-header">
+                <div class="num">2</div>
+                <h2><i class="fas fa-code"></i> Message Format (JSON)</h2>
+            </div>
+
+            <div class="glass">
+                <p style="margin-bottom:12px;color:var(--text-muted);font-size:0.9rem;">
+                    Healthcare-specific JSON with <strong>HIPAA-compliant</strong> fields.
+                    <i class="fas fa-copy" style="color:var(--text-muted);margin-left:8px;font-size:0.8rem;"></i> Click copy to use.
+                </p>
+
+                <div class="json-wrapper">
+                    <div class="json-block" id="jsonSample">
+{
+  <span class="key">"schema_version"</span>: <span class="string">"1.1"</span>,
+  <span class="key">"message_id"</span>: <span class="string">"hx-claim-001"</span>,
+  <span class="key">"timestamp"</span>: <span class="string">"2026-06-12T10:30:00Z"</span>,
+  <span class="key">"sender_id"</span>: <span class="string">"claims_intake_agent"</span>,
+  <span class="key">"receiver_id"</span>: <span class="string">"denial_resolution_agent"</span>,
+  <span class="key">"message_type"</span>: <span class="string">"denial.assigned"</span>,
+  <span class="key">"correlation_id"</span>: <span class="string">"claim-98765"</span>,
+  <span class="key">"patient_id_masked"</span>: <span class="string">"PAT***1234"</span>,
+  <span class="key">"compliance_level"</span>: <span class="string">"HIPAA"</span>,
+  <span class="key">"ttl_minutes"</span>: <span class="number">120</span>,
+  <span class="key">"retry_count"</span>: <span class="number">0</span>,
+  <span class="key">"payload"</span>: {
+    <span class="key">"denial_code"</span>: <span class="string">"CO-50"</span>,
+    <span class="key">"denial_reason"</span>: <span class="string">"Non-covered charge"</span>,
+    <span class="key">"claim_amount"</span>: <span class="number">450.00</span>,
+    <span class="key">"insurance"</span>: <span class="string">"Medicare"</span>,
+    <span class="key">"service_date"</span>: <span class="string">"2026-06-01"</span>,
+    <span class="key">"specialty"</span>: <span class="string">"Cardiology"</span>
+  }
+}
+                    </div>
+                    <button class="copy-btn" onclick="copyJSON()">
+                        <i class="fas fa-copy"></i> Copy JSON
+                    </button>
+                </div>
+
+                <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.8rem;">
+                    <div><strong style="color:var(--text);">message_id</strong> <span style="color:var(--text-muted);">Unique ID</span></div>
+                    <div><strong style="color:var(--text);">correlation_id</strong> <span style="color:var(--text-muted);">Links related messages</span></div>
+                    <div><strong style="color:var(--text);">patient_id_masked</strong> <span style="color:var(--text-muted);">HIPAA compliant</span></div>
+                    <div><strong style="color:var(--text);">ttl_minutes</strong> <span style="color:var(--text-muted);">Message expiry</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+        3. COMMUNICATION FLOW with Demo
+        ============================================================== -->
+        <section class="section">
+            <div class="section-header">
+                <div class="num">3</div>
+                <h2><i class="fas fa-arrows-spin"></i> Communication Flow</h2>
+            </div>
+
+            <div class="grid-2">
+                <div class="glass">
+                    <h3 style="font-size:1rem;margin-bottom:12px;display:flex;align-items:center;gap:10px;">
+                        <i class="fas fa-list"></i> Step-by-Step
+                    </h3>
+                    <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:12px;">
+                        <strong>Scenario:</strong> Medicare claim denied with <strong>CO-50</strong>
+                    </p>
+
+                    <div class="flow-step">
+                        <div class="step-num">1</div>
+                        <div class="step-content">
+                            <h4>Insurer → Agent A</h4>
+                            <p>Denial webhook: Claim #98765, CO-50, $450</p>
+                            <span class="msg-type">webhook.received</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-step">
+                        <div class="step-num">2</div>
+                        <div class="step-content">
+                            <h4>Agent A → Queue</h4>
+                            <p>Validates, logs to audit DB, publishes task</p>
+                            <span class="msg-type">denial.assigned</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-step">
+                        <div class="step-num">3</div>
+                        <div class="step-content">
+                            <h4>Queue → Agent B</h4>
+                            <p>Agent B receives denial resolution task</p>
+                            <span class="msg-type">denial.investigating</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-step">
+                        <div class="step-num">4</div>
+                        <div class="step-content">
+                            <h4>Agent B → Queue</h4>
+                            <p>Analyzes, finds insurer error, prepares appeal</p>
+                            <span class="msg-type">denial.resolution_found</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-step">
+                        <div class="step-num">5</div>
+                        <div class="step-content">
+                            <h4>Queue → Agent C</h4>
+                            <p>Payment posting task received</p>
+                            <span class="msg-type">payment.resubmit</span>
+                        </div>
+                    </div>
+
+                    <div class="flow-step">
+                        <div class="step-num">6</div>
+                        <div class="step-content">
+                            <h4>Agent C → Report</h4>
+                            <p>Posts payment, generates KPI report</p>
+                            <span class="msg-type">payment.posted</span>
+                            <span style="color:var(--text-muted);font-size:0.7rem;margin-left:6px;">+</span>
+                            <span class="msg-type">kpi.report</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Demo -->
+                <div class="glass">
+                    <h3 style="font-size:1rem;margin-bottom:12px;display:flex;align-items:center;gap:10px;">
+                        <i class="fas fa-play"></i> Live Demo
+                        <span style="font-size:0.6rem;color:var(--text-muted);font-weight:400;">(auto-plays)</span>
+                    </h3>
+                    <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:12px;">
+                        Watch messages flow between agents in real-time
+                    </p>
+
+                    <div class="demo-container">
+                        <div class="demo-messages" id="demoMessages">
+                            <div class="demo-message">
+                                <span class="msg-dot blue"></span>
+                                <span class="msg-text"><strong>Agent A</strong> → Queue: <em>denial.assigned</em></span>
+                                <span class="msg-arrow">→</span>
+                            </div>
+                            <div class="demo-message">
+                                <span class="msg-dot yellow"></span>
+                                <span class="msg-text"><strong>Queue</strong> → Agent B: <em>denial.investigating</em></span>
+                                <span class="msg-arrow">→</span>
+                            </div>
+                            <div class="demo-message">
+                                <span class="msg-dot green"></span>
+                                <span class="msg-text"><strong>Agent B</strong> → Queue: <em>denial.resolution_found</em></span>
+                                <span class="msg-arrow">→</span>
+                            </div>
+                            <div class="demo-message">
+                                <span class="msg-dot yellow"></span>
+                                <span class="msg-text"><strong>Queue</strong> → Agent C: <em>payment.resubmit</em></span>
+                                <span class="msg-arrow">→</span>
+                            </div>
+                            <div class="demo-message">
+                                <span class="msg-dot pink"></span>
+                                <span class="msg-text"><strong>Agent C</strong> → Report: <em>payment.posted</em></span>
+                                <span class="msg-arrow">✅</span>
+                            </div>
+                            <div class="demo-message">
+                                <span class="msg-dot purple"></span>
+                                <span class="msg-text"><strong>Agent C</strong> → Dashboard: <em>kpi.report</em></span>
+                                <span class="msg-arrow">📊</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-controls">
+                        <button class="demo-btn" onclick="playDemo()">
+                            <i class="fas fa-play"></i> Replay Demo
+                        </button>
+                        <button class="demo-btn" onclick="pauseDemo()">
+                            <i class="fas fa-pause"></i> Pause
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+        4. ERROR HANDLING
+        ============================================================== -->
+        <section class="section">
+            <div class="section-header">
+                <div class="num">4</div>
+                <h2><i class="fas fa-triangle-exclamation"></i> Error Handling</h2>
+            </div>
+
+            <div class="glass">
+                <p style="margin-bottom:16px;color:var(--text-muted);font-size:0.9rem;">
+                    Designed for <strong>ISO 27001:2013</strong> and <strong>HIPAA</strong> compliance
+                    with audit trails and human escalation.
+                </p>
+
+                <table class="error-table">
+                    <thead>
+                        <tr>
+                            <th>Failure Scenario</th>
+                            <th>Handling Mechanism</th>
+                            <th>Compliance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Agent B offline</td>
+                            <td>Queue persists. Agent queries pending tasks on restart.</td>
+                            <td>✅ Logged</td>
+                        </tr>
+                        <tr>
+                            <td>Message corrupted</td>
+                            <td>Checksum validation → Dead Letter Queue → Human review</td>
+                            <td>⚠️ Flagged</td>
+                        </tr>
+                        <tr>
+                            <td>Agent C crashes mid-posting</td>
+                            <td>Resume from last processed correlation_id</td>
+                            <td>✅ No data loss</td>
+                        </tr>
+                        <tr>
+                            <td>Payload missing patient mask</td>
+                            <td>Reject → DLQ → Human Xpert BPO team</td>
+                            <td>❌ HIPAA violation prevented</td>
+                        </tr>
+                        <tr>
+                            <td>Resolution takes &gt;48h</td>
+                            <td>Timeout alert → Escalate to human specialist</td>
+                            <td>✅ SLA met</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="glass" style="margin-top:16px;">
+                <h3 style="font-size:1rem;margin-bottom:8px;display:flex;align-items:center;gap:10px;">
+                    <i class="fas fa-skull"></i> Dead Letter Queue Workflow
+                </h3>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:0.85rem;align-items:center;justify-content:center;padding:10px 0;">
+                    <span style="background:rgba(239,68,68,0.12);padding:8px 18px;border-radius:50px;color:#f87171;border:1px solid rgba(239,68,68,0.1);">
+                        <i class="fas fa-times"></i> Message Fails (3 retries)
+                    </span>
+                    <span style="color:var(--text-muted);font-size:1.2rem;">→</span>
+                    <span style="background:rgba(251,191,36,0.12);padding:8px 18px;border-radius:50px;color:#fbbf24;border:1px solid rgba(251,191,36,0.1);">
+                        <i class="fas fa-archive"></i> Dead Letter Queue
+                    </span>
+                    <span style="color:var(--text-muted);font-size:1.2rem;">→</span>
+                    <span style="background:rgba(52,211,153,0.12);padding:8px 18px;border-radius:50px;color:#34d399;border:1px solid rgba(52,211,153,0.1);">
+                        <i class="fas fa-rotate"></i> Auto-retry
+                    </span>
+                    <span style="color:var(--text-muted);font-size:0.8rem;">or</span>
+                    <span style="background:rgba(96,165,250,0.12);padding:8px 18px;border-radius:50px;color:#60a5fa;border:1px solid rgba(96,165,250,0.1);">
+                        <i class="fas fa-user"></i> Human Review
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+        5. MAPPING
+        ============================================================== -->
+        <section class="section">
+            <div class="section-header">
+                <div class="num">5</div>
+                <h2><i class="fas fa-building"></i> Mapping to Human Xpert</h2>
+            </div>
+
+            <div class="mapping-grid">
+                <div class="mapping-item">
+                    <strong>🏥 Denials Management</strong>
+                    <span>Agent B handles denial resolution end-to-end</span>
+                </div>
+                <div class="mapping-item">
+                    <strong>💰 Accounts Receivable</strong>
+                    <span>Agent C tracks and posts payments</span>
+                </div>
+                <div class="mapping-item">
+                    <strong>🔄 Healthcare RCM</strong>
+                    <span>All 3 agents form a complete revenue cycle loop</span>
+                </div>
+                <div class="mapping-item">
+                    <strong>🤖 AI Medical Billing</strong>
+                    <span>Message queue automates billing workflows</span>
+                </div>
+                <div class="mapping-item">
+                    <strong>🔒 ISO 27001:2013</strong>
+                    <span>Audit logs, encrypted storage, DLQ for compliance</span>
+                </div>
+                <div class="mapping-item">
+                    <strong>🛡️ HIPAA Compliance</strong>
+                    <span>Masked patient IDs, audit trails, human review</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+        FOOTER
+        ============================================================== -->
+        <footer class="footer">
+            <p>
+                <i class="fas fa-code"></i> Designed with <span style="color:#f472b6;">♥</span> by <strong>Venkatesan</strong>
+            </p>
+            <p style="font-size:0.7rem;margin-top:4px;color:var(--text-muted);">
+                Human Xpert India Pvt Ltd · Full Stack SDE AI Assignment · June 12, 2026
+            </p>
+            <p style="font-size:0.65rem;margin-top:2px;color:var(--text-muted);opacity:0.6;">
+                <i class="fas fa-robot"></i> AI Assistance: Claude (Anthropic) · All content reviewed by candidate
+            </p>
+        </footer>
+
+    </div>
+
+    <!-- ================================================================
+    JAVASCRIPT - All Interactive Features
+    ================================================================ -->
+    <script>
+        // ==============================================================
+        // 1. DRAGGABLE DIAGRAM NODES
+        // ==============================================================
+        const container = document.getElementById('diagramContainer');
+        const nodes = document.querySelectorAll('.drag-node');
+        let dragData = null;
+
+        // Load saved positions
+        function loadPositions() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('diagramPositions'));
+                if (saved) {
+                    nodes.forEach(node => {
+                        const id = node.id;
+                        if (saved[id]) {
+                            node.style.left = saved[id].left;
+                            node.style.top = saved[id].top;
+                        }
+                    });
+                }
+            } catch (e) {}
+        }
+        loadPositions();
+
+        // Save positions
+        function savePositions() {
+            const positions = {};
+            nodes.forEach(node => {
+                if (node.id) {
+                    positions[node.id] = {
+                        left: node.style.left,
+                        top: node.style.top
+                    };
+                }
+            });
+            localStorage.setItem('diagramPositions', JSON.stringify(positions));
+            updateLines();
+        }
+
+        // Drag start
+        nodes.forEach(node => {
+            node.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.diagram-reset')) return;
+                dragData = {
+                    node: node,
+                    offsetX: e.offsetX,
+                    offsetY: e.offsetY,
+                    startX: e.clientX,
+                    startY: e.clientY
+                };
+                node.style.zIndex = 10;
+                node.style.cursor = 'grabbing';
+                e.preventDefault();
+            });
+
+            // Touch support
+            node.addEventListener('touchstart', (e) => {
+                const touch = e.touches[0];
+                const rect = node.getBoundingClientRect();
+                dragData = {
+                    node: node,
+                    offsetX: touch.clientX - rect.left,
+                    offsetY: touch.clientY - rect.top,
+                    startX: touch.clientX,
+                    startY: touch.clientY
+                };
+                node.style.zIndex = 10;
+                e.preventDefault();
+            });
+        });
+
+        // Drag move
+        document.addEventListener('mousemove', (e) => {
+            if (!dragData) return;
+            const containerRect = container.getBoundingClientRect();
+            let x = e.clientX - containerRect.left - dragData.offsetX;
+            let y = e.clientY - containerRect.top - dragData.offsetY;
+            // Clamp
+            x = Math.max(0, Math.min(x, containerRect.width - dragData.node.offsetWidth));
+            y = Math.max(0, Math.min(y, containerRect.height - dragData.node.offsetHeight));
+            dragData.node.style.left = x + 'px';
+            dragData.node.style.top = y + 'px';
+            updateLines();
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (!dragData) return;
+            const touch = e.touches[0];
+            const containerRect = container.getBoundingClientRect();
+            let x = touch.clientX - containerRect.left - dragData.offsetX;
+            let y = touch.clientY - containerRect.top - dragData.offsetY;
+            x = Math.max(0, Math.min(x, containerRect.width - dragData.node.offsetWidth));
+            y = Math.max(0, Math.min(y, containerRect.height - dragData.node.offsetHeight));
+            dragData.node.style.left = x + 'px';
+            dragData.node.style.top = y + 'px';
+            updateLines();
+        });
+
+        // Drag end
+        document.addEventListener('mouseup', () => {
+            if (dragData) {
+                dragData.node.style.cursor = 'grab';
+                dragData.node.style.zIndex = 2;
+                savePositions();
+                dragData = null;
+            }
+        });
+
+        document.addEventListener('touchend', () => {
+            if (dragData) {
+                dragData.node.style.zIndex = 2;
+                savePositions();
+                dragData = null;
+            }
+        });
+
+        // ==============================================================
+        // 2. UPDATE CONNECTION LINES
+        // ==============================================================
+        function updateLines() {
+            const nodeA = document.getElementById('nodeA');
+            const nodeB = document.getElementById('nodeB');
+            const nodeC = document.getElementById('nodeC');
+            const nodeQueue = document.getElementById('nodeQueue');
+            const svg = document.getElementById('diagramSvg');
+
+            function getCenter(el) {
+                const rect = el.getBoundingClientRect();
+                const containerRect = container.getBoundingClientRect();
+                return {
+                    x: rect.left + rect.width / 2 - containerRect.left,
+                    y: rect.top + rect.height / 2 - containerRect.top
+                };
+            }
+
+            const a = getCenter(nodeA);
+            const q = getCenter(nodeQueue);
+            const b = getCenter(nodeB);
+            const c = getCenter(nodeC);
+
+            // Line 1: A → Queue
+            const line1 = document.getElementById('line1');
+            line1.setAttribute('x1', a.x);
+            line1.setAttribute('y1', a.y);
+            line1.setAttribute('x2', q.x);
+            line1.setAttribute('y2', q.y);
+
+            // Line 2: Queue → B
+            const line2 = document.getElementById('line2');
+            line2.setAttribute('x1', q.x);
+            line2.setAttribute('y1', q.y);
+            line2.setAttribute('x2', b.x);
+            line2.setAttribute('y2', b.y);
+
+            // Line 3: Queue → C
+            const line3 = document.getElementById('line3');
+            line3.setAttribute('x1', q.x);
+            line3.setAttribute('y1', q.y);
+            line3.setAttribute('x2', c.x);
+            line3.setAttribute('y2', c.y);
+
+            // Line 4: B → DLQ (rough)
+            const dlqNode = document.querySelector('.drag-node:last-child');
+            const dlq = getCenter(dlqNode);
+            const line4 = document.getElementById('line4');
+            line4.setAttribute('x1', b.x);
+            line4.setAttribute('y1', b.y);
+            line4.setAttribute('x2', dlq.x);
+            line4.setAttribute('y2', dlq.y);
+
+            // Line 5: C → DLQ
+            const line5 = document.getElementById('line5');
+            line5.setAttribute('x1', c.x);
+            line5.setAttribute('y1', c.y);
+            line5.setAttribute('x2', dlq.x);
+            line5.setAttribute('y2', dlq.y);
+        }
+
+        // Initial update after load
+        setTimeout(updateLines, 100);
+        window.addEventListener('resize', updateLines);
+
+        // ==============================================================
+        // 3. RESET DIAGRAM
+        // ==============================================================
+        document.getElementById('resetDiagram').addEventListener('click', () => {
+            const positions = {
+                nodeA: { left: '30px', top: '40%' },
+                nodeQueue: { left: '280px', top: '40%' },
+                nodeB: { left: '530px', top: '25%' },
+                nodeC: { left: '530px', top: '55%' }
+            };
+            nodes.forEach(node => {
+                if (positions[node.id]) {
+                    node.style.left = positions[node.id].left;
+                    node.style.top = positions[node.id].top;
+                }
+            });
+            // Also reset the DLQ node
+            const dlq = document.querySelector('.drag-node:last-child');
+            if (dlq) {
+                dlq.style.left = '750px';
+                dlq.style.top = '40%';
+            }
+            savePositions();
+            showToast('Positions reset!');
+        });
+
+        // ==============================================================
+        // 4. COPY JSON
+        // ==============================================================
+        function copyJSON() {
+            const jsonBlock = document.getElementById('jsonSample');
+            // Get raw text (remove span tags)
+            const rawText = jsonBlock.textContent;
+            // Clean up extra spaces
+            const clean = rawText.replace(/\s+/g, ' ').trim();
+            // But we want formatted JSON - reconstruct
+            const formatted = `{
+  "schema_version": "1.1",
+  "message_id": "hx-claim-001",
+  "timestamp": "2026-06-12T10:30:00Z",
+  "sender_id": "claims_intake_agent",
+  "receiver_id": "denial_resolution_agent",
+  "message_type": "denial.assigned",
+  "correlation_id": "claim-98765",
+  "patient_id_masked": "PAT***1234",
+  "compliance_level": "HIPAA",
+  "ttl_minutes": 120,
+  "retry_count": 0,
+  "payload": {
+    "denial_code": "CO-50",
+    "denial_reason": "Non-covered charge",
+    "claim_amount": 450.00,
+    "insurance": "Medicare",
+    "service_date": "2026-06-01",
+    "specialty": "Cardiology"
+  }
+}`;
+
+            navigator.clipboard.writeText(formatted).then(() => {
+                showToast('✅ JSON copied to clipboard!');
+            }).catch(() => {
+                // Fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = formatted;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('✅ JSON copied!');
+            });
+        }
+
+        // ==============================================================
+        // 5. DEMO MODE
+        // ==============================================================
+        let demoInterval = null;
+
+        function playDemo() {
+            const container = document.getElementById('demoMessages');
+            // Reset animations
+            const messages = container.querySelectorAll('.demo-message');
+            messages.forEach((msg, i) => {
+                msg.style.animation = 'none';
+                msg.style.opacity = '0';
+                msg.style.transform = 'translateX(-20px)';
+                // Force reflow
+                void msg.offsetWidth;
+                msg.style.animation = `slideIn 0.5s ease forwards`;
+                msg.style.animationDelay = `${(i + 1) * 0.15}s`;
+            });
+            showToast('▶️ Replaying demo...');
+        }
+
+        function pauseDemo() {
+            const messages = document.querySelectorAll('.demo-message');
+            messages.forEach(msg => {
+                const anim = msg.style.animation;
+                if (anim && !anim.includes('none')) {
+                    msg.style.animationPlayState = 'paused';
+                }
+            });
+            showToast('⏸️ Demo paused');
+        }
+
+        // Auto-play on load
+        setTimeout(playDemo, 500);
+
+        // ==============================================================
+        // 6. TOAST NOTIFICATION
+        // ==============================================================
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // ==============================================================
+        // 7. KEYBOARD SHORTCUTS
+        // ==============================================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' && e.ctrlKey) {
+                e.preventDefault();
+                document.getElementById('resetDiagram').click();
+            }
+            if (e.key === 'c' && e.ctrlKey && e.shiftKey) {
+                e.preventDefault();
+                copyJSON();
+            }
+        });
+
+        // ==============================================================
+        // 8. CONSOLE GREETING
+        // ==============================================================
+        console.log('%c🚀 Human Xpert AI Agent Design', 'font-size:24px;font-weight:bold;color:#6c63ff;');
+        console.log('%cBy Venkatesan · Full Stack SDE AI', 'font-size:14px;color:#94a3b8;');
+        console.log('%c🔥 Interactive Features: Drag nodes · Copy JSON · Live Demo', 'font-size:12px;color:#00d4ff;');
+        console.log('%c💡 Shortcuts: Ctrl+Shift+C = Copy JSON | Ctrl+R = Reset Diagram', 'font-size:12px;color:#fbbf24;');
+
+        console.log('📋 Full JSON Sample:');
+        console.log({
+            schema_version: "1.1",
+            message_id: "hx-claim-001",
+            sender_id: "claims_intake_agent",
+            receiver_id: "denial_resolution_agent",
+            message_type: "denial.assigned",
+            payload: {
+                denial_code: "CO-50",
+                claim_amount: 450.00,
+                insurance: "Medicare"
+            }
+        });
+    </script>
+
+</body>
+</html>
